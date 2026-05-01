@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LeadSheet Business Extractor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      width: 400px;
+      background: #f4f6f8;
+      color: #172033;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #0f2742;
+      color: #fff;
+      padding: 16px;
+      border-bottom: 1px solid #213f63;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      margin-top: 2px;
+      color: #b9c7d8;
+      font-size: 11px;
+    }
+
+    .container { padding: 16px; }
+
+    button#scrapeBtn {
+      width: 100%;
+      padding: 11px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    button#scrapeBtn:hover {
+      background: #1d4ed8;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+    }
+
+    button#scrapeBtn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    #status {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #667085;
+      min-height: 16px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 9px 10px;
+      border: 1px solid #e4e7ec;
+      border-radius: 6px;
+      background: #fff;
+      color: #475467;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .option-row input { margin-top: 1px; }
+
+    .api-field {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .api-field label {
+      display: block;
+      margin-bottom: 5px;
+      color: #475467;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .api-field input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      color: #172033;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .api-field input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    #recordCount {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+
+    #results { margin-top: 12px; }
+
+    .result-card {
+      background: white;
+      border: 1px solid #e4e7ec;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+
+    .result-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f2742;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .field {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      color: #344054;
+      margin-bottom: 5px;
+    }
+
+    .field .label {
+      font-weight: 600;
+      min-width: 72px;
+      color: #667085;
+      flex-shrink: 0;
+    }
+
+    .na { color: #98a2b3; }
+
+    .result-card h3.unnamed { color: #98a2b3; }
+
+    .field .value {
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .field a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    .field a:hover { text-decoration: underline; }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid #d0d5dd;
+      border-radius: 4px;
+      font-size: 10px;
+      padding: 2px 6px;
+      cursor: pointer;
+      color: #475467;
+      margin-left: 4px;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover { background: #f2f4f7; }
+
+    #exportBtn {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      background: #047857;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    #exportBtn:hover { background: #065f46; }
+
+    #exportBtn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .empty-msg {
+      font-size: 12px;
+      color: #98a2b3;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .disclaimer {
+      font-size: 10px;
+      color: #98a2b3;
+      margin-top: 12px;
+      text-align: center;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img class="brand-icon" src="icons/icon48.png" alt="LeadSheet" />
+    <div>
+      <div class="brand-title">LeadSheet Business Extractor</div>
+      <div class="brand-subtitle">Public contact capture and Excel export</div>
+    </div>
+  </header>
+  <div class="container">
+    <button id="scrapeBtn">Extract Visible Records</button>
+    <label class="option-row">
+      <input id="deepCrawlToggle" type="checkbox" />
+      <span>Deep crawl loaded results by scrolling the results list. Default mode does not move the page.</span>
+    </label>
+    <label class="option-row">
+      <input id="placesApiToggle" type="checkbox" />
+      <span>Use official Google Places API for phone numbers. Requires your own API key.</span>
+    </label>
+    <div id="apiField" class="api-field">
+      <label for="apiKeyInput">Google Places API key</label>
+      <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Paste API key for this session" />
+    </div>
+    <div id="status"></div>
+    <div id="recordCount">0 records ready</div>
+    <div id="results"></div>
+    <button id="exportBtn" disabled>Download Excel (.xls)</button>
+    <p class="disclaimer">Use only for visible public information and follow each site's terms and applicable privacy laws.</p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
